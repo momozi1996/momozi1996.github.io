@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2157ff">
+  <meta name="description" content="MOMOZI AI 游戏厅：154 条社区游戏入口、153 张实机截图、58 个公开提示词。发现 AI 创造的世界，查看原作者与制作指令。">
+  <meta property="og:title" content="MOMOZI · GPT-6.3-Astra 创造的AI 游戏厅">
+  <meta property="og:description" content="一条提示词，一个新世界。154 条游戏入口与 58 个公开 Prompt。">
+  <title>MOMOZI · GPT-6.3-Astra 创造的AI 游戏厅 — INSERT PROMPT, PRESS PLAY</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./delight.css?v=2">
+  <script defer src="./data.js"></script>
+  <script defer src="./app.js?v=2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalog">跳到游戏目录</a>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 5h10l4 13-3 2-4-4h-4l-4 4-3-2zM7 9v6m-3-3h6m5-1h1m2 3h1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM16 8V3H3v13h5"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3l12 12h3m-5-4 5 4-5 4M3 18h3l12-12h3m-5-4 5 4-5 4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14m0-11H3v18h18v-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 3h13l3 3v8l-3 3H9l-5 4v-4H3V3z"/><path d="M7 8h1m4 0h1M9 12h4"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 32 32"><path d="M12 2h8v8h10v10H20v10h-8V20H2V10h10z" fill="currentColor"/><path d="M12 12h8v8h-8z" fill="#fff"/></symbol>
+    <symbol id="i-machine" viewBox="0 0 32 32"><path d="M4 2h24v28H4z" fill="currentColor"/><path d="M8 6h16v13H8z" fill="#fff"/><path d="M10 23h6m5 0h2m-9-12h4m-2-2v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 32 32"><path d="M16 1v10l5-5-5 10h15-10l5 5-10-5v15-10l-5 5 5-10H1h10l-5-5 10 5z" fill="currentColor"/></symbol>
+  </defs></svg>
+  <div class="world-doodles" aria-hidden="true"><svg class="world-doodle d1"><use href="#i-flower"/></svg><svg class="world-doodle d2"><use href="#i-machine"/></svg><svg class="world-doodle d3"><use href="#i-spark"/></svg><svg class="world-doodle d4"><use href="#i-flower"/></svg><svg class="world-doodle d5"><use href="#i-machine"/></svg><svg class="world-doodle d6"><use href="#i-flower"/></svg><svg class="world-doodle d7"><use href="#i-spark"/></svg><svg class="world-doodle d8"><use href="#i-flower"/></svg></div>
+  <header class="topbar">
+    <div class="topbar-inner wrap">
+      <a class="brand" href="./" aria-label="MOMOZI AI 游戏厅首页"><span class="pixel-logo" aria-hidden="true">M</span><span><b>MOMOZI</b><small>AI ARCADE / VOL.01</small></span></a>
+      <nav aria-label="主导航"><a class="nav-link active" href="#catalog" data-nav="games">游戏大厅</a><a class="nav-link" href="#prompts" data-nav="prompts">Prompt 弹药库 <span class="tiny-badge">58</span></a></nav>
+      <div class="header-actions" aria-label="探索与社交入口"><a id="explore-world" class="header-button explore-button" href="https://momozi.cc/" target="_blank" rel="noopener noreferrer">探索3D世界🌍</a><a id="xiaohongshu-link" class="header-button xhs-button" href="https://www.xiaohongshu.com/user/profile/5ae3553911be1017b6d62eaa" target="_blank" rel="noopener noreferrer"><span class="social-mark" aria-hidden="true">小</span>小红书</a><button id="wechat-button" class="header-button wechat-button" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-chat"/></svg>微信公众号</button><a class="repo-link" href="https://github.com/momozi1996/awesome-gpt-6.3-astra-games" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-code"/></svg>GitHub <span>↗</span></a></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="masthead" aria-labelledby="page-title">
+      <div><p class="eyebrow"><span class="led"></span> MOMOZI'S COMMUNITY GAME COLLECTION</p><h1 id="page-title"><span class="title-text"><span class="title-model">GPT-6.3-Astra</span> <span class="title-world">创造的<span class="title-highlight">AI 游戏厅</span></span></span><span class="title-star" aria-hidden="true">✳</span><span class="title-tag">由想象力驱动</span></h1><p class="intro">一条提示词，一个新世界。<span>去玩、去探索，也看看它们是怎么被创造的。</span></p></div>
+      <div class="stats" aria-label="目录统计"><div><strong id="game-stat">154</strong><span>游戏入口</span></div><div><strong id="prompt-stat">58</strong><span>公开 PROMPT</span></div><div><strong>08</strong><span>社区合集</span></div></div>
+    </section>
+    <section class="showcase" aria-label="编辑精选游戏">
+      <div class="showcase-bar"><span><span class="led"></span> NOW PLAYING <b>编辑精选 · 每个世界都值得打开</b></span><span class="showcase-hint">INSERT PROMPT → PRESS PLAY</span></div>
+      <div class="showcase-grid"><div id="hero-main" class="hero-main"></div><div class="hero-side"><div id="hero-side-1"></div><div id="hero-side-2"></div></div></div>
+      <div class="showcase-bottom"><span>✦ AI BUILT. HUMAN CURATED.</span><div class="carousel-controls"><div id="hero-tabs" class="hero-tabs" aria-label="切换10个精选游戏"></div><button id="carousel-toggle" type="button" class="carousel-toggle" aria-label="暂停自动轮播" aria-pressed="false">Ⅱ 暂停</button><span id="carousel-status" class="carousel-status" aria-live="off">01 / 10 · 1s</span></div><span class="showcase-credit">真实截图 / 非实时游戏画面</span></div>
+    </section>
+  </main>
+  <div class="ticker" aria-hidden="true"><div><span>✦ INSERT PROMPT</span><span>✦ PRESS PLAY</span><span>✦ MADE WITH AI</span><span>✦ CURATED BY MOMOZI</span><span>✦ EXPLORE NEW WORLDS</span><span>✦ INSERT PROMPT</span><span>✦ PRESS PLAY</span><span>✦ MADE WITH AI</span><span>✦ CURATED BY MOMOZI</span><span>✦ EXPLORE NEW WORLDS</span></div></div>
+  <section id="catalog" class="catalog wrap" aria-labelledby="catalog-title">
+    <div class="catalog-top"><div class="section-tabs" role="tablist" aria-label="目录类型"><button id="games-tab" role="tab" aria-selected="true" aria-controls="games-panel">游戏大厅 <span>154</span></button><button id="prompts-tab" role="tab" aria-selected="false" aria-controls="prompts-panel" tabindex="-1">Prompt 弹药库 <span>58</span></button></div><button id="random-game" class="random-button"><svg><use href="#i-shuffle"/></svg>随机开一局 <span>↗</span></button></div>
+    <div class="filter-panel">
+      <div class="search-row"><label class="search-box"><svg><use href="#i-search"/></svg><span class="sr-only">搜索游戏、作者、标签或提示词</span><input id="search" type="search" placeholder="搜索游戏、作者、标签…" autocomplete="off"><kbd>/</kbd></label><label class="select-label"><span class="sr-only">合集筛选</span><select id="collection"><option value="all">全部合集</option></select></label><label class="select-label"><span class="sr-only">排列顺序</span><select id="sort"><option value="curated">编辑排序</option><option value="newest">最近收录</option><option value="title">名称 A—Z</option></select></label></div>
+      <div class="filter-row"><div id="category-filters" class="category-filters" aria-label="游戏标签筛选"></div><div class="toggle-filters"><button id="available-filter" class="toggle-filter" aria-pressed="false">仅可访问</button><button id="saved-filter" class="toggle-filter" aria-pressed="false"><svg><use href="#i-star"/></svg>我的收藏 <span id="saved-count">0</span></button></div></div>
+    </div>
+    <div class="results-heading"><h2 id="catalog-title"><span>//</span> 所有游戏 <small id="result-count" aria-live="polite"></small></h2><span id="result-note">LINK SNAPSHOT / 2026.12.14</span></div>
+    <div id="games-panel" role="tabpanel" aria-labelledby="games-tab"><div id="game-grid" class="game-grid"></div></div>
+    <div id="prompts-panel" role="tabpanel" aria-labelledby="prompts-tab" hidden><p class="prompt-note">原作者公开的制作指令，不是反推提示词。58 个指令单元来自 24 个原帖，同一游戏可能包含多轮。完整性与实际使用工具均以原文为准。</p><div id="prompt-grid" class="prompt-grid"></div></div>
+    <div id="empty-state" class="empty-state" hidden><span class="pixel-empty">?</span><h3>这一关还没有结果</h3><p>换个关键词，或清除筛选再找找。</p><button id="reset-filters" class="button blue">重置筛选 <span>↻</span></button></div>
+    <div class="load-row"><button id="load-more" class="button more">加载更多 <svg><use href="#i-arrow"/></svg></button><span id="load-progress"></span></div>
+  </section>
+  <section class="contribute wrap"><div><span class="eyebrow">PLAYER TWO, JOIN IN.</span><h2>下一个新世界，可能来自你。</h2><p>发现有趣的 AI 游戏？带上链接、作者和公开制作线索，一起把这间游戏厅变得更大。</p></div><a class="button yellow" href="https://github.com/momozi1996/awesome-gpt-6.3-astra-games/issues/new" target="_blank" rel="noopener noreferrer">推荐一个游戏 <svg><use href="#i-arrow"/></svg></a></section>
+  <footer class="footer wrap"><div class="footer-brand"><span class="pixel-logo small" aria-hidden="true">M</span><b>MOMOZI · AI ARCADE</b><span>想象力没有 Game Over.</span></div><p>社区整理 · 非官方项目 · 不镜像游戏内容。游戏、截图与提示词的权利属于原作者；链接访问状态为 <span id="snapshot-date">2026-12-14</span> 的快照，不代表逐款试玩或当前可用性。第三方游戏可能需要登录、下载或桌面设备。</p><div class="footer-bottom"><span>BUILT FOR THE OPEN WEB. NO COINS REQUIRED.</span><a href="https://github.com/momozi1996/awesome-gpt-6.3-astra-games" target="_blank" rel="noopener noreferrer">数据来源 ↗</a><a href="https://momozi1996.github.io/">MOMOZI 个人主页 ↗</a><a href="#page-title">返回顶部 ↑</a></div></footer>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span id="detail-eyebrow"></span><button id="close-dialog" class="icon-button" aria-label="关闭详情"><svg><use href="#i-close"/></svg></button></div><div id="detail-content"></div></dialog>
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">此目录需要 JavaScript。请启用脚本，或前往 <a href="https://github.com/momozi1996/awesome-gpt-6.3-astra-games">GitHub 查看完整游戏与提示词</a>。</p></noscript>
+</body>
+</html>
