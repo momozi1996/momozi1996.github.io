@@ -20,12 +20,17 @@
     const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
     if (Array.isArray(stored)) saved = stored.filter(id => typeof id === 'string' && gameMap.has(id));
   } catch { /* Favorites remain usable in memory when storage is unavailable. */ }
-  const state = { view: 'games', category: 'all', collection: 'all', sort: 'curated', query: '',
+  const modelNames = ['GPT-6.3 Astra', 'GPT-Ada', 'Claude Opus 5.6'];
+  const modelLabel = value => value === 'Claude Opus 5.6' ? 'Opus 5.6' : value;
+  const modelOf = item => item.modelFamily || item.model;
+  const entryLabel = game => ({ download: '查看下载入口', store: '查看商店', source: '查看源码', portal: '查看项目' }[game.entryType] || (game.available ? '前往游戏' : '查看入口'));
+  const entryBadge = game => ({ download: '下载入口 · 非即时游戏', store: '商店入口 · 非浏览器试玩', source: '源码入口 · 非即时游戏', portal: '项目 / 合集 · 未逐项试玩' }[game.entryType] || '访问受限 / 待确认');
+  const state = { view: 'games', category: 'all', model: 'all', collection: 'all', sort: 'curated', query: '',
     onlyAvailable: false, savedOnly: false, limit: 24, saved: new Set(saved), hero: 0, selectedGame: null };
   let currentResults = [];
   let toastTimer;
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const carousel = { paused: motionQuery.matches, hovered: false, focused: false, visible: true, allowReducedMotion: false };
+  const carousel = { interval: 6000, paused: motionQuery.matches, hovered: false, focused: false, visible: true, allowReducedMotion: false };
   const copyStates = new WeakMap();
   let heroTimer;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -37,7 +42,7 @@
   const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const external = (href, label, className = '') => url(href) ? `<a class="${className}" href="${url(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` : '';
   const titleParts = game => { const match = game.title.match(/^(.*?)（(.*?)）$/); return match ? [match[1], match[2]] : [game.title, game.tags.join(' / ')]; };
-  const missing = (label = '此条目暂无实机截图') => `<div class="image-missing"><b>NO SIGNAL</b><span>${esc(label)}</span></div>`;
+  const missing = (label = '源仓库暂无实机截图', game = null) => `<div class="image-missing${game ? ' designed-cover' : ''}">${game ? `<span class="cover-index">${esc(game.id.toUpperCase())} / COMMUNITY FILE</span>${icon('pad')}<b>${esc(game.tags[0] || '探索')}</b><span class="cover-model">${esc(modelLabel(game.model))}</span>` : '<b>NO PREVIEW</b>'}<span class="cover-disclaimer">${esc(label)}</span></div>`;
   const snapshot = game => game.available ? '收录时可访问' : game.status;
   const tags = game => game.tags.map(tag => `<span>${esc(tag)}</span>`).join('');
   const featuredRank = id => curated.includes(id) ? curated.indexOf(id) : 999;
@@ -55,7 +60,7 @@
     return `<button class="hero-tile" data-game="${game.id}" aria-label="查看 ${esc(game.title)} 的详情">
       ${imagePath(game) ? `<img src="${imagePath(game)}" alt="${esc(game.title)} 实机截图" ${main ? 'fetchpriority="high"' : ''}>` : missing()}
       <span class="hero-label">${main ? 'FEATURED WORLD' : game.tags.includes('竞速') ? 'RACING CLUB' : 'EXPLORE MORE'}</span>
-      <div class="hero-caption"><div class="hero-kicker">${esc(game.tags.slice(0, 3).join(' / '))} · GPT-6.3 ASTRA</div><h2>${esc(title)}</h2><p>${esc(subtitle)}${main ? ' · ' + esc(game.author || '社区收录') : ''}</p><span class="hero-play">${main ? '进入这个世界' : '探索'} ${icon('arrow')}</span></div></button>`;
+      <div class="hero-caption"><div class="hero-kicker">${esc(game.tags.slice(0, 3).join(' / '))} · ${esc(modelLabel(game.model))}</div><h2>${esc(title)}</h2><p>${esc(subtitle)}${main ? ' · ' + esc(game.author || '社区收录') : ''}</p><span class="hero-play">${main ? '进入这个世界' : '探索'} ${icon('arrow')}</span></div></button>`;
   }
   function replaceHeroTile(container, html, animate) {
     container.querySelectorAll('.hero-exiting').forEach(tile => tile.remove());
@@ -84,8 +89,8 @@
     button.setAttribute('aria-pressed', carousel.paused);
     button.setAttribute('aria-label', carousel.paused ? '恢复自动轮播' : '暂停自动轮播');
     button.textContent = carousel.paused ? '▶ 播放' : 'Ⅱ 暂停';
-    const reason = carousel.paused ? '已暂停' : carousel.hovered || carousel.focused ? '阅读暂停' : '1s';
-    $('#carousel-status').textContent = `${String(state.hero + 1).padStart(2, '0')} / 10 · ${reason}`;
+    const reason = carousel.paused ? '已暂停' : carousel.hovered || carousel.focused ? '阅读暂停' : `${carousel.interval / 1000}s`;
+    $('#carousel-status').textContent = `${String(state.hero + 1).padStart(2, '0')} / ${featured.length} · ${reason}`;
   }
   function startCarousel() {
     clearInterval(heroTimer);
@@ -93,7 +98,7 @@
       if (motionQuery.matches && !carousel.allowReducedMotion) { carousel.paused = true; syncCarouselControls(); return; }
       if (carousel.paused || carousel.hovered || carousel.focused || !carousel.visible || document.hidden || $('#detail-dialog').open) return;
       state.hero = (state.hero + 1) % featured.length; renderHero();
-    }, 1000);
+    }, carousel.interval);
   }
   function emitBurst(target, event, count = 9) {
     if (motionQuery.matches) return;
@@ -124,16 +129,24 @@
     }
   }
   function populateCollections() {
-    $('#collection').innerHTML = state.view === 'games' ? '<option value="all">全部合集</option>' + Array.from({ length: meta.collectionCount }, (_, i) => `<option value="${i + 1}">合集 ${i + 1}</option>`).join('') : '<option value="all">全部来源</option><option value="1">X 公开文本</option><option value="2">公开 PDF</option>';
+    const items = state.view === 'games' ? games : prompts;
+    const values = [...new Set(items.map(item => item.collection))].sort((a, b) => a - b);
+    const promptCollections = { 1: 'X 与官方公开文本', 2: '公开 PDF', 3: '社区原文 · III', 4: '社区原文 · IV', 5: '社区原文 · V', 6: '社区原文 · VI' };
+    $('#collection').innerHTML = '<option value="all">全部' + (state.view === 'games' ? '合集' : '来源分组') + '</option>' + values.map(value => `<option value="${value}">${state.view === 'games' ? `合集 ${String(value).padStart(2, '0')}` : promptCollections[value] || `原文分组 ${value}`}</option>`).join('');
     $('#collection').value = state.collection;
+  }
+  function renderModels() {
+    const items = state.view === 'games' ? games : prompts;
+    $('#model-filters').innerHTML = ['all', ...modelNames].map(value => `<button data-model="${esc(value)}" aria-pressed="${state.model === value}">${esc(value === 'all' ? '全部模型' : modelLabel(value))}<span>${value === 'all' ? items.length : items.filter(item => modelOf(item) === value).length}</span></button>`).join('');
   }
   function filteredResults() {
     const query = state.query.trim().toLocaleLowerCase();
     return (state.view === 'games' ? games : prompts).filter(item => {
+      if (state.model !== 'all' && modelOf(item) !== state.model) return false;
       if (state.collection !== 'all' && String(item.collection) !== state.collection) return false;
       if (state.category !== 'all' && !item.tags.includes(state.category) && item.language !== state.category) return false;
       if (state.view === 'games' && (state.onlyAvailable && !item.available || state.savedOnly && !state.saved.has(item.id))) return false;
-      const searchable = [item.title, item.author, item.note, item.tags.join(' '), item.prompt_text || '', item.id,
+      const searchable = [item.title, item.author, item.model, item.note, item.tags.join(' '), item.prompt_text || '', item.id,
         ...(state.view === 'games' ? item.promptIds.map(id => promptMap.get(id).prompt_text) : [])].join(' ').toLocaleLowerCase();
       return !query || searchable.includes(query);
     }).sort((a, b) => state.sort === 'title' ? a.title.localeCompare(b.title, 'zh-CN') : state.sort === 'newest' ? b.added.localeCompare(a.added) || a.id.localeCompare(b.id) : state.view === 'games' ? featuredRank(a.id) - featuredRank(b.id) || a.id.localeCompare(b.id) : a.id.localeCompare(b.id));
@@ -141,18 +154,18 @@
   function gameCard(game) {
     const n = games.indexOf(game) + 1;
     const saveLabel = state.saved.has(game.id) ? '取消收藏' : '收藏';
-    return `<article class="game-card" data-card="${game.id}" data-selected="${state.selectedGame === game.id}"><div class="card-image-wrap"><button class="card-image" data-game="${game.id}" aria-label="查看 ${esc(game.title)} 详情">
-      ${imagePath(game) ? `<img loading="lazy" decoding="async" src="${imagePath(game)}" alt="${esc(game.title)} 实机截图">` : missing()}
+    return `<article class="game-card${game.image ? '' : ' card-without-image'}" data-model-family="${esc(game.model)}" data-tone="${Number(game.collection) % 4}" data-card="${game.id}" data-selected="${state.selectedGame === game.id}"><div class="card-image-wrap"><button class="card-image" data-game="${game.id}" aria-label="查看 ${esc(game.title)} 详情">
+      ${imagePath(game) ? `<img loading="lazy" decoding="async" src="${imagePath(game)}" alt="${esc(game.title)} 实机截图">` : missing('源仓库暂无实机截图', game)}
       <span class="card-number">${String(n).padStart(3, '0')} / VOL.${String(game.collection).padStart(2, '0')}</span>
-      ${!game.available ? `<span class="card-ribbon warn">${esc(game.entryType === 'download' ? '下载入口 · 访问未确认' : '访问受限 / 待确认')}</span>` : game.promptIds.length ? `<span class="card-ribbon">${icon('code')} 有原始 PROMPT</span>` : ''}</button>
+      ${!game.available ? `<span class="card-ribbon warn">${esc(entryBadge(game))}</span>` : game.promptIds.length ? `<span class="card-ribbon">${icon('code')} 有原始 PROMPT</span>` : ''}</button>
       <button class="save-button" data-save="${game.id}" aria-label="${saveLabel} ${esc(game.title)}" aria-pressed="${state.saved.has(game.id)}">${icon('star')}</button></div>
-      <div class="card-content"><div class="card-meta"><span class="status-dot ${game.available ? '' : 'warn'}"></span>${game.available ? 'LINK CHECKED' : 'CHECK ACCESS'}<span>${esc(game.author || '作者未提供')}</span></div>
+      <div class="card-content"><div class="card-meta"><span class="status-dot ${game.available ? '' : 'warn'}"></span>${esc(modelLabel(game.model))}<span>${esc(game.author || '作者未提供')}</span></div>
       <h3 class="card-title"><button data-game="${game.id}">${esc(game.title)}</button></h3><p class="card-note">${esc(game.note)}</p><div class="card-tags">${tags(game)}</div>
-      <div class="card-actions">${external(game.url, (game.entryType === 'download' ? '查看下载入口' : game.available ? '前往游戏' : '查看入口') + ' ' + icon('external'), 'play-link')}
+      <div class="card-actions">${external(game.url, entryLabel(game) + ' ' + icon('external'), 'play-link')}
       ${game.promptIds.length ? `<button class="prompt-button" data-game-prompts="${game.id}">${icon('code')} Prompt ${game.promptIds.length}</button>` : `<button class="prompt-button" data-game="${game.id}">详情 ${icon('arrow')}</button>`}</div></div></article>`;
   }
   function promptCard(prompt) {
-    return `<article class="prompt-card" data-prompt-card="${prompt.id}"><div class="prompt-card-top"><span>${esc(prompt.id.toUpperCase())}</span><span>${esc(prompt.language.toUpperCase())} · ${esc(prompt.prompt_completeness)}</span></div>
+    return `<article class="prompt-card" data-prompt-card="${prompt.id}"><div class="prompt-card-top"><span>${esc(prompt.id.toUpperCase())}</span><span>${esc(modelLabel(modelOf(prompt)))} · ${esc(prompt.language.toUpperCase())} · ${esc(prompt.prompt_completeness)}</span></div>
       <h3><button class="prompt-title-button" data-prompt="${prompt.id}">${esc(prompt.title)}</button></h3><p>${esc(prompt.author || '作者未提供')} · ${esc(prompt.tags.join(' / '))}</p><pre class="prompt-preview">${esc(prompt.prompt_text)}</pre>
       <div class="prompt-card-actions"><button class="button blue" data-prompt="${prompt.id}">查看全文 ${icon('arrow')}</button><button class="prompt-button" data-copy-prompt="${prompt.id}">${icon('copy')} 复制</button>${external(prompt.source, '原帖 ↗')}</div></article>`;
   }
@@ -172,7 +185,7 @@
     $('#search').placeholder = isGame ? '搜索游戏、作者、标签…' : '搜索提示词原文、主题、作者…';
     $('#sort option[value="curated"]').textContent = isGame ? '编辑排序' : '原文顺序';
     $('#catalog-title').innerHTML = `<span>//</span> ${isGame ? state.savedOnly ? '我的收藏' : state.category === 'all' ? '所有游戏' : esc(state.category) + ' 游戏' : '公开提示词'} <small id="result-count" aria-live="polite">${currentResults.length} ${isGame ? '条入口' : '个指令单元'}</small>`;
-    $('#result-note').textContent = isGame ? `LINK SNAPSHOT / ${meta.updated.replaceAll('-', '.')}` : 'ORIGINAL PROMPTS / 24 SOURCES';
+    $('#result-note').textContent = isGame ? `LINK SNAPSHOT / ${meta.updated.replaceAll('-', '.')}` : 'ORIGINAL PROMPTS / ' + meta.sourceCount + ' SOURCES';
     $('#empty-state').hidden = currentResults.length > 0;
     $('#load-more').hidden = state.limit >= currentResults.length;
     $('#load-progress').textContent = currentResults.length ? `${Math.min(state.limit, currentResults.length)} / ${currentResults.length} ${isGame ? 'GAMES' : 'PROMPTS'}` : '';
@@ -180,7 +193,7 @@
     $('#random-game').disabled = !currentResults.some(g => g.available && g.entryType !== 'download');
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === state.view));
     $('#saved-count').textContent = state.saved.size;
-    renderCategories();
+    renderModels(); renderCategories();
   }
   function setView(view, writeHash = true) {
     state.view = view; state.category = 'all'; state.collection = 'all'; state.limit = 24;
@@ -200,9 +213,9 @@
     document.querySelectorAll('[data-card]').forEach(card => card.setAttribute('data-selected', card.dataset.card === id));
     const promptsHTML = game.promptIds.map(id => { const p = promptMap.get(id); return `<button class="detail-prompt-link" data-prompt="${id}">${esc(p.title)}<span>${esc(p.language.toUpperCase())} · ${esc(p.prompt_completeness)} →</span></button>`; }).join('');
     showDialog(`GAME FILE / ${id.toUpperCase()}`, `<div class="dialog-grid"><div class="dialog-image">${imagePath(game) ? `<img src="${imagePath(game)}" alt="${esc(game.title)} 实机截图">` : missing()}</div><div class="dialog-info"><h2 id="detail-title" tabindex="-1">${esc(game.title)}</h2><div class="detail-tags">${tags(game)}</div><p>${esc(game.note)}</p>
-      <dl class="detail-facts"><div><dt>原作者</dt><dd>${esc(game.author || '源仓库未提供')}</dd></div><div><dt>收录日期</dt><dd>${esc(game.added)}</dd></div><div><dt>原始状态</dt><dd>${esc(game.status)}</dd></div><div><dt>游戏地址</dt><dd>${external(game.url, esc(game.url))}</dd></div></dl>
+      <dl class="detail-facts"><div><dt>创作模型</dt><dd>${esc(game.model)}</dd></div><div><dt>原作者</dt><dd>${esc(game.author || '源仓库未提供')}</dd></div><div><dt>收录日期</dt><dd>${esc(game.added)}</dd></div><div><dt>原始状态</dt><dd>${esc(game.status)}</dd></div><div><dt>游戏地址</dt><dd>${external(game.url, esc(game.url))}</dd></div></dl>
       <div class="detail-warning">${game.entryType === 'download' ? '此项为第三方文件下载入口，不是浏览器即时游戏；本网站未下载或执行该文件。' : '游戏在第三方网站打开，可能需要登录、桌面键鼠或等待加载。'} 访问状态为 ${esc(meta.updated)} 的仓库记录，不保证当前可用。截图可能是启动、加载或登录画面。</div>
-      <div class="detail-actions">${external(game.url, (game.entryType === 'download' ? '查看下载入口' : '前往游戏') + icon('external'), 'button blue')}<button class="button" data-copy-game="${id}">${icon('copy')} 复制链接</button>${external(game.source, '原作者 / 核验 ↗')}</div></div></div>
+      <div class="detail-actions">${external(game.url, entryLabel(game) + icon('external'), 'button blue')}<button class="button" data-copy-game="${id}">${icon('copy')} 复制链接</button>${external(game.source, '原作者 / 核验 ↗')}</div></div></div>
       <section class="detail-prompts"><h3>${game.promptIds.length ? `${game.promptIds.length} 个公开制作指令` : '这款游戏暂未收录公开提示词'}</h3>${promptsHTML || '<p>不从画面反推未公开的指令。可以去原作者帖子寻找，或在 Prompt 弹药库看看其他作品的制作过程。</p><button class="button" data-open-prompts>浏览 Prompt 弹药库 →</button>'}</section>`);
     if (scrollToPrompts) $('.detail-prompts').scrollIntoView({ block: 'start', behavior: 'instant' });
     else $('#detail-dialog').scrollTop = 0;
@@ -248,7 +261,7 @@
   }
   function refreshResults() { state.limit = 24; render(); }
   function resetFilters() {
-    Object.assign(state, { category: 'all', collection: 'all', query: '', onlyAvailable: false, savedOnly: false, sort: 'curated' });
+    Object.assign(state, { category: 'all', model: 'all', collection: 'all', query: '', onlyAvailable: false, savedOnly: false, sort: 'curated' });
     $('#search').value = ''; $('#collection').value = 'all'; $('#sort').value = 'curated'; refreshResults();
   }
   document.addEventListener('click', event => {
@@ -262,6 +275,8 @@
       emitBurst(target, event); event.preventDefault(); setView(target.dataset.nav); $('#catalog').scrollIntoView({ block: 'start' }); return;
     }
     if (target.dataset.hero !== undefined) { emitBurst(target, event); state.hero = Number(target.dataset.hero); renderHero(); startCarousel(); return; }
+    if (target.hasAttribute('data-newest')) { resetFilters(); state.sort = 'newest'; $('#sort').value = 'newest'; setView('games'); $('#catalog').scrollIntoView({ block: 'start' }); return; }
+    if (target.dataset.model) { state.model = target.dataset.model; refreshResults(); return; }
     if (target.dataset.category) { emitBurst(target, event); state.category = target.dataset.category; refreshResults(); return; }
     if (target.dataset.save) {
       emitBurst(target, event, 12);
@@ -321,6 +336,7 @@
     else if (location.hash === '#catalog') setView('games', false);
   });
   $('#wechat-button').addEventListener('click', openWechat);
+  $('#carousel-speed').addEventListener('change', event => { carousel.interval = Number(event.target.value); syncCarouselControls(); startCarousel(); });
   $('#carousel-toggle').addEventListener('click', () => { carousel.paused = !carousel.paused; carousel.allowReducedMotion = motionQuery.matches && !carousel.paused; syncCarouselControls(); startCarousel(); });
   $('.showcase-grid').addEventListener('pointerenter', () => { carousel.hovered = true; syncCarouselControls(); });
   $('.showcase-grid').addEventListener('pointerleave', () => { carousel.hovered = false; syncCarouselControls(); });
@@ -331,6 +347,12 @@
   document.addEventListener('visibilitychange', syncCarouselControls);
   featured.forEach(id => { const image = new Image(); image.src = gameMap.get(id).image; });
   $('#game-stat').textContent = meta.gameCount; $('#prompt-stat').textContent = meta.promptCount;
+  $('#model-stat').textContent = String(meta.models.length).padStart(2, '0');
+  $('#collection-stat').textContent = meta.collectionCount;
+  $('#edition-date').textContent = meta.updated.replaceAll('-', '.');
+  $('#games-tab span').textContent = meta.gameCount; $('#prompts-tab span').textContent = meta.promptCount;
+  $('.tiny-badge').textContent = meta.promptCount;
+  $('#prompt-summary').textContent = `原作者公开的制作指令，不是反推提示词。${meta.promptCount} 个指令单元来自 ${meta.sourceCount} 个来源，同一游戏可能包含多轮。完整性与实际使用工具均以原文为准。`;
   $('#snapshot-date').textContent = meta.updated;
   renderHero(false); setView(location.hash === '#prompts' ? 'prompts' : 'games', false); startCarousel();
 })();
